@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>تسجيل الطلاب | أكاديمية المبرمج الصغير Amino4coding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{
+    --bg-0:#070b14;
+    --bg-1:#0b1220;
+    --cyan:#22d3ee;
+    --blue:#3b82f6;
+    --purple:#a855f7;
+    --grad: linear-gradient(95deg, var(--cyan), var(--blue) 55%, var(--purple));
+    --card-bg: rgba(255,255,255,0.985);
+    --ink:#0f172a;
+    --ink-soft:#5b6478;
+    --line:#e6e9f2;
+    --danger:#ef4444;
+    --success:#10b981;
+    --radius:18px;
+    --shadow-lg: 0 30px 70px -20px rgba(6,10,25,0.55), 0 10px 25px -10px rgba(59,130,246,0.15);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background: radial-gradient(1100px 700px at 15% -5%, #0f1c34 0%, transparent 60%),
+                radial-gradient(900px 600px at 100% 10%, #191033 0%, transparent 55%),
+                linear-gradient(180deg, var(--bg-0), var(--bg-1) 55%, var(--bg-0));
+    min-height:100vh;
+    color:var(--ink);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ---------- ambient tech backdrop ---------- */
+  .grid-overlay{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(148,163,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,255,0.05) 1px, transparent 1px);
+    background-size:46px 46px;
+    mask-image: radial-gradient(1200px 800px at 50% 20%, #000 10%, transparent 75%);
+  }
+  .glyphs{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+  .glyph{
+    position:absolute; font-family:'Cairo',sans-serif; font-weight:800;
+    color: rgba(148,197,255,0.08);
+    letter-spacing:1px; user-select:none;
+    animation: drift 22s ease-in-out infinite;
+  }
+  .glyph.purple{color:rgba(196,148,255,0.08);}
+  @keyframes drift{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-18px) rotate(2deg);}
+  }
+  .g1{top:8%; right:6%; font-size:52px;}
+  .g2{top:20%; left:4%; font-size:34px; animation-delay:2s;}
+  .g3{bottom:12%; right:10%; font-size:30px; animation-delay:4s;}
+  .g4{bottom:8%; left:7%; font-size:60px; animation-delay:1s;}
+  .g5{top:48%; left:2%; font-size:22px; animation-delay:3s;}
+  .g6{top:60%; right:3%; font-size:26px; animation-delay:5s;}
+
+  /* ---------- shell / card ---------- */
+  .shell{
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    padding:44px 16px;
+  }
+  .card{
+    width:100%;
+    max-width:720px;
+    background:var(--card-bg);
+    border-radius:var(--radius);
+    border:1px solid rgba(255,255,255,0.6);
+    box-shadow:var(--shadow-lg);
+    padding:38px 34px 34px;
+    position:relative;
+    backdrop-filter: blur(6px);
+    animation: rise .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .card::before{
+    content:"";
+    position:absolute; inset:-1px;
+    border-radius:calc(var(--radius) + 1px);
+    padding:1px;
+    background:var(--grad);
+    opacity:.55;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events:none;
+  }
+  @keyframes rise{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ---------- header ---------- */
+  .brand{
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:18px;
+  }
+  .brand-icon{
+    width:46px; height:46px; border-radius:13px;
+    background:var(--grad);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; color:#fff;
+    box-shadow:0 8px 18px -6px rgba(59,130,246,0.55);
+    flex-shrink:0;
+  }
+  .brand-text .ar{
+    font-family:'Cairo',sans-serif; font-weight:800; font-size:15.5px; color:var(--ink);
+    line-height:1.3;
+  }
+  .brand-text .en{
+    font-family:'Cairo',sans-serif; font-weight:600; font-size:12px; letter-spacing:.5px;
+    color:var(--ink-soft);
+    direction:ltr; text-align:right;
+  }
+
+  .headline{
+    font-family:'Cairo',sans-serif; font-weight:900;
+    font-size:clamp(24px,4.6vw,32px);
+    line-height:1.28;
+    margin:4px 0 6px;
+    background:linear-gradient(95deg,#0f172a, #1e3a8a 60%, #4c1d95);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .subhead{
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:16px;
+    color:#334155; margin:0 0 8px;
+  }
+  .desc{
+    font-size:14.5px; color:var(--ink-soft); margin:0 0 26px; line-height:1.7;
+  }
+
+  .divider{
+    height:1px; background:linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent);
+    margin:0 0 26px;
+  }
+
+  /* ---------- form ---------- */
+  form{display:block;}
+  .grid{
+    display:grid; grid-template-columns:1fr; gap:18px;
+  }
+  .row-2{
+    display:grid; grid-template-columns:1fr; gap:18px;
+  }
+  @media(min-width:640px){
+    .row-2{grid-template-columns:1fr 1fr;}
+  }
+
+  .field{position:relative; display:flex; flex-direction:column; gap:7px;}
+  .field label{
+    font-size:13.5px; font-weight:700; color:#334155; font-family:'Cairo',sans-serif;
+    display:flex; align-items:center; gap:6px;
+  }
+  .field label .req{color:var(--danger); font-size:12px;}
+
+  .input-wrap{position:relative; display:flex; align-items:center;}
+  .input-wrap i.leading{
+    position:absolute; right:15px; font-size:15px; color:#94a3b8; transition:color .2s;
+    pointer-events:none;
+  }
+  input[type="text"], input[type="tel"], select{
+    width:100%;
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    padding:13px 42px 13px 15px;
+    border-radius:12px;
+    border:1.6px solid var(--line);
+    background:#fbfcfe;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .18s, box-shadow .18s, background .18s;
+    appearance:none;
+    -webkit-appearance:none;
+  }
+  select{
+    padding:13px 42px 13px 38px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%2394a3b8' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:left 15px center;
+    cursor:pointer;
+  }
+  input::placeholder{color:#a3aebd;}
+  input:focus, select:focus{
+    border-color:var(--blue);
+    background:#fff;
+    box-shadow:0 0 0 4px rgba(59,130,246,0.12);
+  }
+  .input-wrap:focus-within i.leading{color:var(--blue);}
+
+  .field.error input, .field.error select{
+    border-color:var(--danger);
+    box-shadow:0 0 0 4px rgba(239,68,68,0.10);
+  }
+  .field.valid input, .field.valid select{
+    border-color:var(--success);
+  }
+
+  .err-msg{
+    font-size:12.5px; color:var(--danger); font-weight:700;
+    display:none; align-items:center; gap:5px;
+    animation: pop .18s ease-out;
+  }
+  .field.error .err-msg{display:flex;}
+  @keyframes pop{from{opacity:0; transform:translateY(-3px);} to{opacity:1; transform:translateY(0);}}
+
+  /* checkbox */
+  .consent{
+    display:flex; align-items:flex-start; gap:10px;
+    margin-top:22px;
+    padding:14px 16px;
+    background:#f8fafc;
+    border:1.4px solid var(--line);
+    border-radius:12px;
+    transition:border-color .18s, background .18s;
+  }
+  .consent.error{border-color:var(--danger); background:#fef2f2;}
+  .consent input{
+    margin-top:3px; width:18px; height:18px; accent-color:var(--blue); flex-shrink:0; cursor:pointer;
+  }
+  .consent label{font-size:13.5px; color:#475569; line-height:1.6; cursor:pointer;}
+
+  /* submit button */
+  .submit-btn{
+    width:100%;
+    margin-top:24px;
+    border:none; cursor:pointer;
+    font-family:'Cairo',sans-serif; font-weight:800; font-size:17px;
+    color:#fff;
+    padding:17px 20px;
+    border-radius:14px;
+    background:linear-gradient(95deg, var(--cyan), var(--blue) 50%, var(--purple));
+    background-size:180% 180%;
+    background-position:0% 50%;
+    box-shadow:0 14px 30px -10px rgba(59,130,246,0.55);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    transition:transform .16s, box-shadow .16s, background-position .5s;
+    position:relative; overflow:hidden;
+  }
+  .submit-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 20px 38px -10px rgba(147,51,234,0.45);
+    background-position:100% 50%;
+  }
+  .submit-btn:active{transform:translateY(0);}
+  .submit-btn:disabled{opacity:.75; cursor:not-allowed; transform:none;}
+  .submit-btn .spinner{
+    width:18px; height:18px; border-radius:50%;
+    border:2.4px solid rgba(255,255,255,0.4); border-top-color:#fff;
+    animation:spin .7s linear infinite; display:none;
+  }
+  .submit-btn.loading .spinner{display:inline-block;}
+  .submit-btn.loading .btn-label{display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .privacy-note{
+    text-align:center; font-size:12px; color:#94a3b8; margin-top:14px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; z-index:50;
+    background:rgba(7,11,20,0.6);
+    backdrop-filter: blur(4px);
+    display:none; align-items:center; justify-content:center;
+    padding:20px;
+    animation:fadeIn .2s ease-out;
+  }
+  .modal-overlay.show{display:flex;}
+  @keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+  .modal{
+    background:#fff; border-radius:20px; max-width:420px; width:100%;
+    padding:34px 28px 28px; text-align:center;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,0.4);
+    animation:modalIn .28s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes modalIn{
+    from{opacity:0; transform:translateY(18px) scale(.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .modal-icon{
+    width:64px; height:64px; margin:0 auto 16px;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--cyan), var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px; color:#fff;
+    animation:pulseIcon .6s ease-out;
+  }
+  @keyframes pulseIcon{
+    0%{transform:scale(0.6); opacity:0;}
+    60%{transform:scale(1.08);}
+    100%{transform:scale(1); opacity:1;}
+  }
+  .modal h3{
+    font-family:'Cairo',sans-serif; font-weight:800; font-size:19px; margin:0 0 8px; color:var(--ink);
+  }
+  .modal p{font-size:14px; color:var(--ink-soft); line-height:1.7; margin:0 0 24px;}
+  .modal-actions{display:flex; flex-direction:column; gap:10px;}
+  .wa-btn{
+    border:none; cursor:pointer; width:100%;
+    font-family:'Cairo',sans-serif; font-weight:800; font-size:15.5px; color:#fff;
+    padding:14px; border-radius:12px;
+    background:linear-gradient(95deg,#22c55e,#16a34a);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 12px 24px -8px rgba(22,163,74,0.5);
+    transition:transform .15s;
+  }
+  .wa-btn:hover{transform:translateY(-2px);}
+  .edit-btn{
+    border:1.6px solid var(--line); background:#fff; cursor:pointer; width:100%;
+    font-family:'Tajawal',sans-serif; font-weight:700; font-size:14px; color:#475569;
+    padding:12px; border-radius:12px; transition:background .15s, border-color .15s;
+  }
+  .edit-btn:hover{background:#f8fafc; border-color:#cbd5e1;}
+
+  @media(max-width:480px){
+    .card{padding:28px 20px 26px; border-radius:16px;}
+    .headline{font-size:23px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="glyphs">
+  <span class="glyph g1">&lt;/&gt;</span>
+  <span class="glyph g2 purple">{ }</span>
+  <span class="glyph g3">01</span>
+  <span class="glyph g4 purple">CODE</span>
+  <span class="glyph g5">10</span>
+  <span class="glyph g6 purple">&lt;/&gt;</span>
+</div>
+
+<div class="shell">
+  <div class="card">
+
+    <div class="brand">
+      <div class="brand-icon">💻</div>
+      <div class="brand-text">
+        <div class="ar">أكاديمية المبرمج الصغير</div>
+        <div class="en">Amino4coding</div>
+      </div>
+    </div>
+
+    <h1 class="headline">🚀 احجز مكانك في كورسات البرمجة</h1>
+    <p class="subhead">طلاب الصف الثاني بكالوريا</p>
+    <p class="desc">سجل بياناتك وسيتم التواصل معك لتأكيد الحجز.</p>
+
+    <div class="divider"></div>
+
+    <form id="regForm" novalidate>
+      <div class="grid">
+
+        <div class="field" data-field="name">
+          <label for="name">الاسم الكامل <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="leading fa-solid fa-user"></i>
+            <input type="text" id="name" name="name" placeholder="اكتب اسم الطالب بالكامل" autocomplete="name">
+          </div>
+          <span class="err-msg"><i class="fa-solid fa-triangle-exclamation"></i> من فضلك أدخل اسم الطالب بالكامل</span>
+        </div>
+
+        <div class="row-2">
+          <div class="field" data-field="phone">
+            <label for="phone"> هاتف ولى الأمر   <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="leading fa-solid fa-phone"></i>
+              <input type="tel" id="phone" name="phone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel">
+            </div>
+            <span class="err-msg"><i class="fa-solid fa-triangle-exclamation"></i> من فضلك أدخل رقم هاتف مصري صحيح</span>
+          </div>
+
+          <div class="field" data-field="whatsapp">
+            <label for="whatsapp"> رقم  الهاتف<span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="leading fa-brands fa-whatsapp"></i>
+              <input type="tel" id="whatsapp" name="whatsapp" placeholder="01xxxxxxxxx" inputmode="numeric">
+            </div>
+            <span class="err-msg"><i class="fa-solid fa-triangle-exclamation"></i> من فضلك أدخل رقم واتساب مصري صحيح</span>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field" data-field="school">
+            <label for="school">المدرسة <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="leading fa-solid fa-school"></i>
+              <input type="text" id="school" name="school" placeholder="اكتب اسم المدرسة">
+            </div>
+            <span class="err-msg"><i class="fa-solid fa-triangle-exclamation"></i> من فضلك أدخل اسم المدرسة</span>
+          </div>
+
+          <div class="field" data-field="admin">
+            <label for="admin">الإدارة التعليمية <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="leading fa-solid fa-building-columns"></i>
+              <input type="text" id="admin" name="admin" placeholder="اكتب الإدارة التعليمية">
+            </div>
+            <span class="err-msg"><i class="fa-solid fa-triangle-exclamation"></i> من فضلك أدخل الإدارة التعليمية</span>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field" data-field="gov">
+            <label for="gov">المحافظة <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="leading fa-solid fa-map-location-dot"></i>
+              <select id="gov" name="gov">
+                <option value="" disabled selected>اختر المحافظة</option>
+                <option>أسوان</option>
+                <option>الأقصر</option>
+                <option>قنا</option>
+                <option>سوهاج</option>
+                <option>البحر الأحمر</option>
+                <option>القاهرة</option>
+                <option>الجيزة</option>
+                <option>أخرى</option>
+              </select>
+            </div>
+            <span class="err-msg"><i class="fa-solid fa-triangle-exclamation"></i> من فضلك اختر المحافظة</span>
+          </div>
+
+          <div class="field" data-field="grade">
+            <label for="grade">الصف الدراسي <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="leading fa-solid fa-graduation-cap"></i>
+              <select id="grade" name="grade">
+                <option value="الصف الثاني بكالوريا" selected>الصف الثاني بكالوريا</option>
+                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+              </select>
+            </div>
+            <span class="err-msg"><i class="fa-solid fa-triangle-exclamation"></i> من فضلك اختر الصف الدراسي</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="consent" id="consentWrap">
+        <input type="checkbox" id="consent" name="consent">
+        <label for="consent">أوافق على إرسال بياناتي إلى أكاديمية المبرمج الصغير للتواصل معي بخصوص التسجيل والكورس.</label>
+      </div>
+      <span class="err-msg" id="consentErr" style="margin-top:6px;"><i class="fa-solid fa-triangle-exclamation"></i> يجب الموافقة على إرسال البيانات للمتابعة</span>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <span class="spinner"></span>
+        <span class="btn-label"><i class="fa-solid fa-rocket"></i> تسجيل وحجز المكان 🚀</span>
+      </button>
+
+      <p class="privacy-note"><i class="fa-solid fa-lock"></i> بياناتك تُستخدم فقط للتواصل بخصوص التسجيل</p>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-icon"><i class="fa-solid fa-check"></i></div>
+    <h3>🎉 تم تجهيز بيانات التسجيل</h3>
+    <p>بياناتك جاهزة للإرسال إلى أكاديمية المبرمج الصغير عبر WhatsApp.</p>
+    <div class="modal-actions">
+      <button class="wa-btn" id="sendWaBtn"><i class="fa-brands fa-whatsapp"></i> إرسال عبر WhatsApp 💬</button>
+      <button class="edit-btn" id="editBtn">تعديل البيانات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var WA_NUMBER = "201100516176";
+  var form = document.getElementById("regForm");
+  var submitBtn = document.getElementById("submitBtn");
+  var modalOverlay = document.getElementById("modalOverlay");
+  var sendWaBtn = document.getElementById("sendWaBtn");
+  var editBtn = document.getElementById("editBtn");
+  var consentWrap = document.getElementById("consentWrap");
+  var consentErr = document.getElementById("consentErr");
+
+  var egyptPhoneRegex = /^01[0125][0-9]{8}$/;
+  var isSubmitting = false;
+  var generatedWaUrl = "";
+
+  var fields = {
+    name:    { el: document.getElementById("name"),    validate: validateName },
+    phone:   { el: document.getElementById("phone"),    validate: validatePhone },
+    whatsapp:{ el: document.getElementById("whatsapp"), validate: validateWhatsapp },
+    school:  { el: document.getElementById("school"),   validate: validateRequired },
+    admin:   { el: document.getElementById("admin"),    validate: validateRequired },
+    gov:     { el: document.getElementById("gov"),      validate: validateRequired },
+    grade:   { el: document.getElementById("grade"),    validate: validateRequired }
+  };
+
+  function validateName(v){ return v.trim().length >= 3; }
+  function validatePhone(v){ return egyptPhoneRegex.test(v.trim()); }
+  function validateWhatsapp(v){ return egyptPhoneRegex.test(v.trim()); }
+  function validateRequired(v){ return v.trim().length > 0; }
+
+  function setFieldState(key, valid){
+    var wrap = fields[key].el.closest(".field");
+    if(valid){
+      wrap.classList.remove("error");
+      wrap.classList.add("valid");
+    } else {
+      wrap.classList.add("error");
+      wrap.classList.remove("valid");
+    }
+  }
+
+  function clearFieldState(key){
+    var wrap = fields[key].el.closest(".field");
+    wrap.classList.remove("error");
+  }
+
+  // live validation on blur / change
+  Object.keys(fields).forEach(function(key){
+    var el = fields[key].el;
+    var evt = (el.tagName === "SELECT") ? "change" : "blur";
+    el.addEventListener(evt, function(){
+      if(el.value.trim() !== ""){
+        setFieldState(key, fields[key].validate(el.value));
+      }
+    });
+    el.addEventListener("input", function(){
+      clearFieldState(key);
+    });
+  });
+
+  document.getElementById("consent").addEventListener("change", function(){
+    if(this.checked){
+      consentWrap.classList.remove("error");
+      consentErr.style.display = "none";
+    }
+  });
+
+  function runValidation(){
+    var firstInvalid = null;
+    var allValid = true;
+
+    Object.keys(fields).forEach(function(key){
+      var el = fields[key].el;
+      var valid = fields[key].validate(el.value);
+      setFieldState(key, valid);
+      if(!valid){
+        allValid = false;
+        if(!firstInvalid) firstInvalid = el;
+      }
+    });
+
+    var consentChecked = document.getElementById("consent").checked;
+    if(!consentChecked){
+      consentWrap.classList.add("error");
+      consentErr.style.display = "flex";
+      allValid = false;
+      if(!firstInvalid) firstInvalid = document.getElementById("consent");
+    } else {
+      consentWrap.classList.remove("error");
+      consentErr.style.display = "none";
+    }
+
+    return { valid: allValid, firstInvalid: firstInvalid };
+  }
+
+  function buildMessage(){
+    var name = fields.name.el.value.trim();
+    var phone = fields.phone.el.value.trim();
+    var whatsapp = fields.whatsapp.el.value.trim();
+    var school = fields.school.el.value.trim();
+    var admin = fields.admin.el.value.trim();
+    var gov = fields.gov.el.value;
+    var grade = fields.grade.el.value;
+
+    var msg =
+"السلام عليكم ورحمة الله وبركاته 👋\n" +
+"أستاذ محمد / إدارة أكاديمية المبرمج الصغير Amino4coding ✨\n\n" +
+"لقد قمت بالتسجيل في الأكاديمية بالبيانات التالية:\n\n" +
+"📝 الاسم الكامل: " + name + "\n" +
+"📱  رقم الهاتف ولى الأمر : " + phone + "\n" +
+"💬 واتساب: " + whatsapp + "\n" +
+"🏫 المدرسة: " + school + "\n" +
+"🏢 الإدارة التعليمية: " + admin + "\n" +
+"🗺️ المحافظة: " + gov + "\n" +
+"📚 الصف الدراسي: " + grade + "\n\n" +
+"أتطلع للانضمام والتفوق مع أكاديمية المبرمج الصغير Amino4coding 🚀";
+
+    return msg;
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(isSubmitting) return;
+
+    var result = runValidation();
+
+    if(!result.valid){
+      if(result.firstInvalid){
+        result.firstInvalid.scrollIntoView({ behavior:"smooth", block:"center" });
+        setTimeout(function(){
+          if(typeof result.firstInvalid.focus === "function") result.firstInvalid.focus();
+        }, 350);
+      }
+      return;
+    }
+
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    submitBtn.classList.add("loading");
+
+    setTimeout(function(){
+      var message = buildMessage();
+      generatedWaUrl = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message);
+
+      submitBtn.classList.remove("loading");
+      submitBtn.disabled = false;
+      isSubmitting = false;
+
+      modalOverlay.classList.add("show");
+    }, 600);
+  });
+
+  sendWaBtn.addEventListener("click", function(){
+    if(generatedWaUrl){
+      window.open(generatedWaUrl, "_blank");
+    }
+  });
+
+  editBtn.addEventListener("click", function(){
+    modalOverlay.classList.remove("show");
+  });
+
+  modalOverlay.addEventListener("click", function(e){
+    if(e.target === modalOverlay){
+      modalOverlay.classList.remove("show");
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
